@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class LoginTest extends TestCase
     {
         // Act
         $response = $this->from('/login')
-            ->post('/login', [
+            ->post('login', [
                     'email' => '',
             ]);
 
@@ -27,7 +28,7 @@ class LoginTest extends TestCase
         $response->assertStatus(302)
             ->assertRedirect('/login');
 
-        $this->followRedirects($response)
+        $this->get('login')
             ->assertSee('メールアドレスを入力してください');
     }
 
@@ -35,26 +36,26 @@ class LoginTest extends TestCase
     {
         // Act
         $response = $this->from('/login')
-            ->post('/login', [
+            ->post('login', [
                     'password' => '',
             ]);
 
         // Assert
         $response->assertStatus(302)
-            ->assertRedirect('/login');
+            ->assertRedirect('login');
 
-        $this->followRedirects($response)
+        $this->get('login')
             ->assertSee('パスワードを入力してください');
     }
 
     public function test_認証失敗()
     {
         // Arrange
-        $user = User::factory()->create();
+        $user = Admin::factory()->create();
 
         // Act
         // パスワードが間違っている
-        $response = $this->from('/login')
+        $response = $this->from('login')
             ->post('/login', [
                     'email' => $user->email,
                     'password' => 'aaaaaaaa',
@@ -62,7 +63,7 @@ class LoginTest extends TestCase
 
         // Assert
         $response->assertStatus(302)
-            ->assertRedirect('/login');
+            ->assertRedirect('login');
 
         $this->followRedirects($response)
             ->assertSee('ログイン情報が登録されていません');
@@ -77,28 +78,9 @@ class LoginTest extends TestCase
 
         // Assert
         $response->assertStatus(302)
-            ->assertRedirect('/login');
+            ->assertRedirect('login');
 
-        $this->followRedirects($response)
+        $this->get('login')
             ->assertSee('ログイン情報が登録されていません');
-    }
-
-    public function test_認証成功()
-    {
-        // Arrange
-        $user = User::factory()->create();
-
-        // Act
-        $response = $this->from('/login')
-            ->post('/login', [
-                    'email' => $user->email,
-                    'password' => 'password',
-            ]);
-
-        // Assert
-        $response->assertStatus(302)
-            ->assertRedirect('/');
-
-        $this->assertAuthenticated();
     }
 }

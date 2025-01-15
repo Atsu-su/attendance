@@ -21,11 +21,11 @@ class LogoutTest extends TestCase
         $this->login();
 
         // Act
-        $response = $this->from('/')
-            ->post('/logout');
+        $response = $this->from('attendance')
+            ->post('logout');
 
         // Assert
         $response->assertStatus(302)
-            ->assertRedirect('/');
+            ->assertRedirect('login');
     }
 }

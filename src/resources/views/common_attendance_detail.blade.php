@@ -8,7 +8,7 @@
     <div class="l-container-60">
       @if ($isApplicableForDate)
         @if ($isApplicable)
-        <h1 class="c-title">勤怠詳細<span>（申請）</span></h1>
+        <h1 class="c-title">勤怠詳細</h1>
           @if (auth('admin')->check())
             <form action="{{ route('admin-stamp-correction-request.store', $attendance->id) }}" method="post">
           @else
@@ -46,7 +46,8 @@
                 @foreach($breakTimes as $breakTime)
                 <tr>
                   <th>休憩{{$loop->iteration == 1 ? '' : $loop->iteration}}</th>
-                  <td><input class="input-time" type="text" name="break_start_time[]" value="{{ old('break_start_time.'.$loop->index, $breakTime->start_time) }}" placeholder="12:00"><span class="wave">～</span><input class="input-time" type="text" name="break_end_time[]" value="{{ old('break_end_time.'.$loop->index, $breakTime->end_time) }}" placeholder="13:00">
+                  <td>
+                    <input class="input-time" type="text" name="break_start_time[]" value="{{ old('break_start_time.'.$loop->index, $breakTime->start_time) }}" placeholder="12:00"><span class="wave">～</span><input class="input-time" type="text" name="break_end_time[]" value="{{ old('break_end_time.'.$loop->index, $breakTime->end_time) }}" placeholder="13:00">
                     @if ($errors->has('break_start_time.'.$loop->index) || $errors->has('break_end_time.'.$loop->index))
                       <p class="c-table-error-message">{{ ($errors->first('break_start_time.'.$loop->index) ?: null) ?? $errors->first('break_end_time.'.$loop->index) }}</p>
                     @endif
@@ -69,7 +70,7 @@
             {{-- @include('components.modal_confirm') --}}
           </form>
         @else
-          <h1 class="c-title">勤怠詳細<span>（承認待ち）</span></h1>
+          <h1 class="c-title">勤怠詳細</h1>
           <table class="c-table-detail request-content-table">
             <tr>
               <th>名前</th>

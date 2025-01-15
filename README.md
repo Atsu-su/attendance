@@ -46,6 +46,7 @@ coachtech フリマアプリ （carmeri）
     Enter password: （rootのパスワード）
     mysql> create database test_laravel_db;  
     mysql> grant all privileges on test_laravel_db . * to 'laravel_user'@'%';  
+    mysql> flush privileges;
     mysql> exit;  
     # exit  
     $ docker-compose exec php bash  
@@ -124,6 +125,12 @@ mysql 8.0.26
 ![ER図](./img/ER_diagram.jpg "ER図")
 
 ## 特記事項
+
+### attendanceアプリケーション 特記事項に記載する内容（案）
+・月初（12/1など）にテストを実行すると、subDay()を使用している関係で
+　月跨がりが発生し、テストが失敗する可能性がある。
+・
+
 ### 画面定義
 #### PG02
 タブの切り替えはJavascriptで実装したため、パスは存在しない。  

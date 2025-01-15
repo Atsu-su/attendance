@@ -18,7 +18,7 @@
         @endif
       </div>
       @if ($isNoData)
-        <p class="no-data-message">指定された日付けの勤怠データはありません</p>
+        <p class="no-data-message">指定された日付の勤怠データはありません</p>
       @else
         <table class="c-table c-table--attendance-list table">
           <tr class="header">

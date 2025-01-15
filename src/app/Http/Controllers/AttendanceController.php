@@ -68,9 +68,12 @@ class AttendanceController extends Controller
         // 休憩時間の登録がある場合のみ計算（ない場合は0分）
         if (!$breakTimes->isEmpty()) {
             foreach ($breakTimes as $breakTime) {
-                $startTime = Carbon::createFromFormat('H:i', $breakTime->timeFormatConvert($breakTime->start_time));
-                $endTime = Carbon::createFromFormat('H:i', $breakTime->timeFormatConvert($breakTime->end_time));
-                $totalBreakTime += $startTime->diffInMinutes($endTime);
+                // 休憩中のステータスの場合、end_timeがnullのため計算しない
+                if (!is_null($breakTime->end_time)) {
+                    $startTime = Carbon::createFromFormat('H:i', $breakTime->timeFormatConvert($breakTime->start_time));
+                    $endTime = Carbon::createFromFormat('H:i', $breakTime->timeFormatConvert($breakTime->end_time));
+                    $totalBreakTime += $startTime->diffInMinutes($endTime);
+                }
             }
         }
 
@@ -399,18 +402,6 @@ class AttendanceController extends Controller
         }
 
         return view('admin_attendance_detail_create', compact('user', 'date'));
-
-        // // 勤怠情報の登録
-        // $attendance = Attendance::create([
-        //     'user_id' => $user->id,
-        //     'date' => $date,
-        //     'status' => Attendance::OFF_DUTY[0],
-        // ]);
-
-        // if (auth('admin')->check()) {
-        //     return redirect()->route('admin-attendance.show', $attendance->id);
-        // }
-        // return redirect()->route('attendance.show', $attendance->id);
     }
 
     /**
@@ -529,7 +520,7 @@ class AttendanceController extends Controller
 
                 $isApplicable = false;
 
-                $request->date = $request->dateFormatConvert($request->attendance->date);
+                $request->date = $request->toJapaneseDate($request->attendance->date);
                 $request->start_time = $request->timeFormatConvert($request->start_time);
                 $request->end_time = $request->timeFormatConvert($request->end_time);
 
