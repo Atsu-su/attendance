@@ -1,28 +1,36 @@
 ## アプリケーション名
-coachtech フリマアプリ （carmeri）
+coachtech 勤怠管理アプリ
 
 ## 環境構築
 1. GitHubよりデータを取得する
     ```
-    $ git clone git@github.com:Atsu-su/carmeri.git  
-    $ cd carmeri/src  
-    $ cp -p .env.bk .env  
+    $ git clone git@github.com:Atsu-su/attendance.git  
+    $ cd attendance/src  
+    $ cp -p .env.example .env  
     ```
 
 2. .envファイルの修正  
 
-    APP_NAME=carmeri  
+    APP_NAME=Attendance  
     ...  
     DB_HOST=mysql  
     DB_DATABASE=laravel_db  
     DB_USERNAME=laravel_user  
     DB_PASSWORD=laravel_pass  
     ...  
-    MAIL_FROM_ADDRESS=`carmeri@example.com`  
+    MAIL_FROM_ADDRESS=`attendance@example.com`  
 
 3. コンテナの作成  
     ```
     $ docker-compose up -d  
+    ```
+    ※MySQLが起動しない場合、以下のコマンドでMySQLのdataフォルダを削除し、  
+    3.のコマンドを実行する
+    ```
+    $ pwd
+    /（インストールしたディレクトリ）/attendance/src
+    $ cd ../docker/mysql
+    $ rm -rf data
     ```
 
 4. laravelの各種設定
@@ -33,20 +41,24 @@ coachtech フリマアプリ （carmeri）
     # art key:generate  
     # art migrate  
     # art db:seed  
+    # exit
     ```
 
 5. ブラウザにてアクセス
 
-    ブラウザを使い、http://localhost/ にアクセスする。
+    ブラウザを使い、http://localhost/login にアクセスする。  
+    使用するユーザはhttp://localhost:8080 からlaravel_db内のusersテーブル  
+    （ユーザの場合）またはadminsテーブル（管理者の場合）から選んで  
+    使用すること。パスワードはpasswordである  
 
 6. テスト環境の設定
     ```
     $ docker-compose exec mysql bash  
     # mysql -u root -p  
-    Enter password: （rootのパスワード）
+    Enter password: （rootのパスワード:root）
     mysql> create database test_laravel_db;  
     mysql> grant all privileges on test_laravel_db . * to 'laravel_user'@'%';  
-    mysql> flush privileges;
+    mysql> flush privileges;  
     mysql> exit;  
     # exit  
     $ docker-compose exec php bash  
@@ -54,65 +66,20 @@ coachtech フリマアプリ （carmeri）
     ```
 
 7. テストの実施
+
+    ※実行確認をすること
+
     ```
-    $ cd （cloneを実施したディレクトリ）/carmeri/src  
+    $ cd  /（インストールしたディレクトリ）/attendance/src  
     $ docker-compose exec php bash  
+    # art test
+
+    （テストに失敗する場合、以下のシェルを実行）
     # ./test.sh  
     ```
 
 （注意点）
 - MYSQLのタイムゾーン設定はデフォルトである。（Asia/Tokyoではない）
-- 項番4のmigrate時にMySQLの権限エラーが出力した場合は以下の手順を実行すること。
-
-    ```
-    $ docker-compose exec mysql bash
-    # mysql -u root
-    mysql> set password for 'root'@'localhost' = '（任意のパスワード）'
-    mysql> select user, host from mysql.user;
-
-    ＜laravel_userが存在することを確認する＞
-
-    ＜存在しない場合、以下のコマンドにてユーザを作成し、権限を付与する＞
-
-    ※存在しない場合
-    mysql> select user, host from mysql.user;
-    +------------------+-----------+
-    | user             | host      |
-    +------------------+-----------+
-    | mysql.infoschema | localhost |
-    | mysql.session    | localhost |
-    | mysql.sys        | localhost |
-    | root             | localhost |
-    +------------------+-----------+
-
-    mysql> create user 'laravel_user'@'%' identified by 'laravel_pass';
-    mysql> grant all privileges on laravel_db.* to 'laravel_user'@'%';
-    mysql> flush privileges;
-    mysql> select user, host from mysql.user;
-    +------------------+-----------+
-    | user             | host      |
-    +------------------+-----------+
-    | laravel_user     | %         |
-    | mysql.infoschema | localhost |
-    | mysql.session    | localhost |
-    | mysql.sys        | localhost |
-    | root             | localhost |
-    +------------------+-----------+
-
-    ＜laravel_dbがあることを確認する＞
-    mysql> show databases;
-
-    ＜存在しない場合、以下の手順で作成する＞
-    mysql> create database laravel_db;
-    mysql> grant all privileges on laravel_db . * to 'laravel_user'@'%';
-    mysql> flush privileges;
-    ```
-    再度migrationから実行する。  
-
-    またはcarmeri/docker/mysql/dataを削除し再度以下のコマンドを実行すると正常になることもある。  
-    ```
-    $ docker-compose up -d  
-    ```
 
 ## 使用技術(実行環境)
 Laravel Framework 8.83.8  
@@ -126,40 +93,66 @@ mysql 8.0.26
 
 ## 特記事項
 
-### attendanceアプリケーション 特記事項に記載する内容（案）
-・月初（12/1など）にテストを実行すると、subDay()を使用している関係で
-　月跨がりが発生し、テストが失敗する可能性がある。
-・
+### 機能についての補足
 
-### 画面定義
-#### PG02
-タブの切り替えはJavascriptで実装したため、パスは存在しない。  
-#### PG11 / PG12
-タブの切り替えはJavascriptで実装したため、パスは存在しない。  
+#### 勤怠情報の作成について
+勤怠情報を登録し忘れた場合を想定して、勤怠情報の登録機能を追加した。  
+管理者のみ実行可能であり、スタッフ別の勤怠一覧から登録可能である。  
 
-### メール確認機能
+#### 申請について
+申請は当日は実施できない仕様とした。当日の勤怠情報の「詳細」を  
+クリックすると申請できない旨が表示される
+
+#### 申請一覧（承認待ち／承認済み）の表示順について
+ユーザIDが昇順、日付が昇順となって表示される。以下が例である。  
+|名前|対象日時|
+|----|----|
+|A (ID: 1)|2024/12/1|
+|B (ID: 2)|2024/12/1|
+|C (ID: 3)|2024/12/4|
+|A (ID: 1)|2024/12/5|
+|D (ID: 5)|2024/12/7|
+|B (ID: 3)|2024/12/9|
+
+#### 打刻時間について
+http://localhost/attendance にアクセスして表示される時間はサーバの  
+時間である。ユーザのPCの時間ではない。
+
+#### 勤怠一覧画面（一般ユーザ）の表示について
+勤怠情報が一切存在しない月については「指定された月の勤怠データはありません」  
+と表示される。現在の仕様ではブラウザ上から追加することは不可能である。  
+
+また未来日付については「404 | NOT FOUND」が表示される。  
+
+#### 勤怠一覧画面（管理者）
+勤怠情報が一切存在しない日については「指定された日付の勤怠データはありません」  
+と表示される。
+
+また未来日付については「404 | NOT FOUND」が表示される。  
+
+#### スタッフ別勤怠一覧画面（管理者）の表示について
+勤怠情報が一切存在しない月については「指定された月の勤怠データはありません」  
+と表示される。現在の仕様ではブラウザ上から追加することは不可能である
+
+また未来日付については「404 | NOT FOUND」が表示される。  
+
+#### 勤怠情報の閲覧制限について
+他のユーザが勤怠障害画面を閲覧できないように制限をかけている。
+
+#### メール確認機能
 メールアドレス確認機能を搭載したため、ユーザ登録後、localhost:8025で  
 mailhogにアクセスし、メールの確認を行う必要がある。確認するとプロフィ  
-ール登録画面へ遷移する。
+ール登録画面へ遷移する
 
 ### テストの実施について
-carmeri/srcにtest.shを作成している。artisan testコマンドを実行すると  
-DBの不整合が発生し、テストが正常に完了しない。そのため、テスト  
-実施には以下のコマンドを実行すること。  
+attendance/srcにtest.shを作成している。artisan testコマンドを実行すると  
+DBの不整合が発生し、テストが正常に完了しないことがある。その際、テスト  
+実施には以下のコマンドを実行すること。
 
 \$ docker-compose exec php bash  
 \# art .test.sh  
 
-テストが一つずつ実行され、プロフィール用のテスト画像がテスト実行  
-の度にtests/test_images/profile_imagesからコピーされ復元される。これは  
-テスト時にプロフィール画像が削除され、後続のテストに支障をきたすため  
-復元している。個別にテストを実行することも可能である。
-
-### テストケースNo.11について
-実施不可であるため、作成していない。支払方法の表示切替はJavascriptで  
-実装している。
-
-### 基本設計書 バリデーション
+### 基本設計書について
 各種修正箇所を赤字で記載している。
 
 ## URL

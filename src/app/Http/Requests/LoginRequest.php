@@ -35,7 +35,9 @@ class LoginRequest extends FortifyLoginRequest
     {
         return [
             'email.required' => 'メールアドレスを入力してください',
+            'email.email' => 'メールアドレスの形式で入力してください',
             'password.required' => 'パスワードを入力してください',
+            'password.string' => 'パスワードは文字列で入力してください',
         ];
     }
 }

@@ -6,10 +6,6 @@ use App\Models\Attendance;
 use App\Models\BreakTime;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Stringable;
 use Tests\TestCase;
 
 class AdminAttendanceListTest extends TestCase

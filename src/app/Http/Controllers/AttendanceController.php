@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AttendanceRequest;
-use App\Http\Requests\StampCorrectionRequest;
 use App\Models\Attendance;
 use App\Models\BreakTime;
-use App\Models\RequestBreakTime;
 use App\Models\User;
 use App\Models\StampCorrectionRequest as ModelsStampCorrectionRequest;
 use App\Traits\CheckTrait;
@@ -144,14 +142,8 @@ class AttendanceController extends Controller
                     'status' => Attendance::BF_WORK[0]
                 ]);
             } catch (Exception $e) {
-
-                // ----------------------------------
-                // 修正予定
-                //
                 Log::error($e->getMessage());
-                return '<p>勤怠管理システムが使用できません</p>';
-                // ----------------------------------
-
+                return view('errors.system_error');
             }
         }
 
@@ -318,13 +310,10 @@ class AttendanceController extends Controller
             $user = auth()->user();
         }
 
-        // 与えられた月が未来の場合はabort403
+        // 与えられた月が未来の場合はabort404（Not Found）
         $this->abort(function () use ($year, $month) {
-            if (Carbon::create($year, $month)->isFuture()) {
-                return true;    // abort(403)
-            }
-            return false;
-        }, 403);
+            return Carbon::create($year, $month)->isFuture();
+        }, 404);
 
         // ----------------------------------
         // 日付・時間の取得
@@ -548,6 +537,11 @@ class AttendanceController extends Controller
      */
     public function showDailyList($year, $month, $day)
     {
+        // 与えられた月が未来の場合はabort404（Not Found）
+        $this->abort(function () use ($year, $month, $day) {
+            return Carbon::create($year, $month, $day)->isFuture();
+        }, 404);
+
         $date = Carbon::create($year, $month, $day);
         $prevDate = $date->copy()->subDay();
         $nextDate = $date->copy()->addDay();

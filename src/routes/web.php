@@ -26,6 +26,7 @@ use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 // 日付の情報はheaderと
 Route::middleware('date')->group(function () {
+
     // -----------------------------------------------------
     // 管理者用のルーティング
     // -----------------------------------------------------

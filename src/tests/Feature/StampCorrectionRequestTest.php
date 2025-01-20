@@ -6,11 +6,6 @@ use App\Models\Attendance;
 use App\Models\BreakTime;
 use App\Models\StampCorrectionRequest;
 use App\Models\User;
-use Carbon\Carbon;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Stringable;
 use Tests\TestCase;
 
 class StampCorrectionRequestTest extends TestCase
@@ -56,44 +51,41 @@ class StampCorrectionRequestTest extends TestCase
             ->assertSee('出勤時間もしくは退勤時間が不適切な値です');
     }
 
-    // -----------------------------------------------------
-    // 実施不可のためコメントアウト
-    // -----------------------------------------------------
-    // public function test_休憩開始時間＞退勤時間のケース()
-    // {
-    //     // Arrange
-    //     $user = $this->login();
-    //     $now = now();
+    public function test_休憩開始時間＞退勤時間のケース()
+    {
+        // Arrange
+        $user = $this->login();
+        $now = now();
 
-    //     $attendance = Attendance::create([
-    //         'user_id' => $user->id,
-    //         'date' => $now->copy()->subDay(1)->format('Y-m-d'),
-    //         'status' => Attendance::OFF_DUTY[0],
-    //         'start_time' => '09:00',
-    //         'end_time' => '18:00',
-    //     ]);
+        $attendance = Attendance::create([
+            'user_id' => $user->id,
+            'date' => $now->copy()->subDay(1)->format('Y-m-d'),
+            'status' => Attendance::OFF_DUTY[0],
+            'start_time' => '09:00',
+            'end_time' => '18:00',
+        ]);
 
-    //     BreakTime::create([
-    //         'attendance_id' => $attendance->id,
-    //         'start_time' => '13:20',
-    //         'end_time' => '14:50',
-    //     ]);
+        BreakTime::create([
+            'attendance_id' => $attendance->id,
+            'start_time' => '13:20',
+            'end_time' => '14:50',
+        ]);
 
-    //     // Act
-    //     $response = $this->from('attendance/'.$attendance->id)
-    //         ->post('stamp_correction_request/'.$attendance->id, [
-    //             'end_time' => '17:00',
-    //             'break_start_time' => ['18:00'],
-    //             'break_end_time' => ['19:00'],
-    //         ]);
+        // Act
+        $response = $this->from('attendance/'.$attendance->id)
+            ->post('stamp_correction_request/'.$attendance->id, [
+                'end_time' => '17:00',
+                'break_start_time' => ['18:00'],
+                'break_end_time' => ['19:00'],
+            ]);
 
-    //     // Assert
-    //     $response->assertStatus(302)
-    //         ->assertRedirect('/attendance/'.$attendance->id);
+        // Assert
+        $response->assertStatus(302)
+            ->assertRedirect('/attendance/'.$attendance->id);
 
-    //     $this->get('/attendance/'.$attendance->id)
-    //         ->assertSee('休憩開始時間が勤務時間外です');
-    // }
+        $this->get('/attendance/'.$attendance->id)
+            ->assertSee('休憩終了時間が勤務時間外です');
+    }
 
     public function test_休憩終了時間＞退勤時間のケース()
     {

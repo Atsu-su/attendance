@@ -18,7 +18,7 @@ class CustomVerifyEmail extends VerifyEmail
     {
         return (new MailMessage)
             ->subject('CoachTech メールアドレス確認')
-            ->greeting($this->user->name . ' さん')
+            ->greeting($this->user->family_name.$this->user->given_name.' さん')
             ->line('以下のボタンをクリックしてメールアドレスを確認してください。')
             ->line('ボタンを押すと自動的にログインします。')
             ->action('メールアドレスを確認', $url)

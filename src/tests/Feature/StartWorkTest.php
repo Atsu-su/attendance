@@ -3,11 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Attendance;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Stringable;
 use Tests\TestCase;
 
 class StartWorkTest extends TestCase

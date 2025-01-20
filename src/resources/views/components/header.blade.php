@@ -1,5 +1,5 @@
 <div id="header">
-  <img class="logo" src="{{ asset('img/logo.svg') }}" alt="carmeriのロゴ">
+  <img class="logo" src="{{ asset('img/logo.svg') }}" alt="coachtechのロゴ">
   @if (!(request()->is('admin/login') || request()->is('login') || request()->is('register') || request()->is('email/verify') ))
     <nav class="nav">
       {{-- 管理者用 --}}

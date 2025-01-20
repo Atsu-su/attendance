@@ -1337,3 +1337,21 @@ body {
   margin-top: 46px;
   text-align: center;
 }
+
+/* ----------------------- */
+/* system_error.blade.php
+/* システムエラー画面（#system-error）
+/* ----------------------- */
+#system-error {
+  position: relative;
+}
+
+#system-error .message {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5rem;
+  text-align: center;
+}

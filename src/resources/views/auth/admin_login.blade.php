@@ -1,5 +1,5 @@
 @extends('layouts.base')
-@section('title', 'ログイン')
+@section('title', '管理者ログイン')
 @section('header')
 @include('components.header')
 @endsection
